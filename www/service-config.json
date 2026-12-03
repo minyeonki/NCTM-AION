@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "1.0.0",
+  "mode": "standalone",
+  "hub": {
+    "enabled": false,
+    "baseUrl": null
+  },
+  "features": {
+    "localLearning": true,
+    "localGrowth": true,
+    "assistant": false,
+    "cellLog": false,
+    "worlds": false
+  }
+}
