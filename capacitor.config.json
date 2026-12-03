@@ -1,6 +1,6 @@
 {
   "appId": "com.nctm.aion",
-  "appName": "AION",
+  "appName": "NCTM AION",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
