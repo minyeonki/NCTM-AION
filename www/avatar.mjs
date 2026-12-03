@@ -1,0 +1,7 @@
+const keys=['skin','hair','hairColor','top','bottom'], limits=[4,4,5,8,4], key='nctm_mw_avatar';
+const labels=['피부','헤어스타일','헤어 색상','상의','하의'];
+const panel=document.getElementById('avatar-options'),status=document.getElementById('avatar-status');
+let saved=null;try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&keys.every((k,i)=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<limits[i]))saved=v}catch{}
+const selects=keys.map((k,i)=>{const label=document.createElement('label');label.textContent=labels[i]+' ';const select=document.createElement('select');select.setAttribute('aria-label',labels[i]);for(let j=0;j<limits[i];j++){const o=document.createElement('option');o.value=String(j);o.textContent=String(j+1);select.append(o)}select.value=String(saved?.[k]??0);label.append(select);panel.append(label);return select});
+document.getElementById('avatar-save').onclick=()=>{const next=Object.fromEntries(keys.map((k,i)=>[k,Number(selects[i].value)]));try{localStorage.setItem(key,JSON.stringify(next));saved=next;status.textContent='외형 설정 저장 완료 · 현재 기기'}catch{status.textContent='저장 실패'}};
+document.querySelectorAll('[data-world-avatar]').forEach(b=>{b.onclick=()=>{const path=b.dataset.worldAvatar==='math'?'/math-world-3d':'/sejong-world';const url=new URL(path,'https://nctm-hub.vercel.app');if(saved)url.searchParams.set('av',keys.map(k=>saved[k]).join('.'));location.assign(url.href)}});
