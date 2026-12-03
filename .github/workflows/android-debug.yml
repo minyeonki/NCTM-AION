@@ -2,7 +2,7 @@ name: Android Debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, aion-v2-design]
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,22 @@ jobs:
         run: test -d "$ANDROID_HOME" && echo "Android SDK available at $ANDROID_HOME"
       - run: npm install
       - run: npx cap add android
+      - name: Apply AION launcher artwork
+        run: |
+          if [ -f assets/icon.svg ]; then
+            sudo apt-get update
+            sudo apt-get install -y librsvg2-bin
+            for entry in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              density=${entry%:*}
+              size=${entry#*:}
+              dir="android/app/src/main/res/mipmap-$density"
+              mkdir -p "$dir"
+              for icon in ic_launcher ic_launcher_round; do
+                rsvg-convert -w "$size" -h "$size" assets/icon.svg -o "$dir/$icon.png"
+              done
+            done
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
