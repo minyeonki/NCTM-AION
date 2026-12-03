@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, aion-v2-design]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,3 +43,11 @@ jobs:
         with:
           name: aion-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish direct test APK
+        if: github.ref == 'refs/heads/aion-v2-design'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="aion-test-${GITHUB_RUN_NUMBER}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk NCTM-AION.apk
+          gh release create "$tag" NCTM-AION.apk --target "$GITHUB_SHA" --title "NCTM AION test build ${GITHUB_RUN_NUMBER}" --notes "Standalone debug APK. No production authentication. Debug signing may require reinstall." --prerelease
